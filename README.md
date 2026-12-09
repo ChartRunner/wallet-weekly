@@ -1,41 +1,54 @@
 # Wallet Weekly · Solana
 
-Connect a Solana wallet, or paste an address, and get a short note in plain English: what your wallet is worth, what
-moved it this week and why, and the profit you took or hold on paper. One page, no charts to decode.
+Paste any Solana address and see, in one card: what the wallet is worth, the profit it took and holds on paper, and
+what moved it this week, in plain English. Watch up to eight wallets; the list stays in your browser. Read only:
+nothing connects, signs or trades.
 
 Built for the Superteam × CoinGecko **Long Tail** hackathon, track _Consumer Apps_. New project, started 9 December 2026.
+The same tracker runs inside [ChartRunner](https://app.chartrunner.xyz) under Portfolio → Wallet.
 
-- Live app: `[link]`
+- Live demo (no login): `[link]`
 - Demo video: `[link]`
 
 ## Setup
 
 ```bash
-npm install
-cp .env.example .env        # set COINGECKO_API_KEY (Analyst plan needed for wallet endpoints)
-npm run dev                 # http://localhost:3000
-npm test
+pnpm install
+cp .env.example .env.local  # set COINGECKO_API_KEY (Analyst plan or higher: the wallet endpoints need it)
+pnpm dev                    # http://localhost:3000
+pnpm test                   # parsers, the week, the brief, the spending guard
 ```
 
 ## How Coingecko API is used
 
 | What | Endpoint | Where |
 | --- | --- | --- |
-| Holdings and value | `/onchain/wallets/{address}/token_balances?networks=solana` | `api/brief.ts` |
-| This week's trades | `/onchain/wallets/{address}/trades?networks=solana` (last 7 days) | `api/brief.ts` |
-| Profit taken and on paper | `/onchain/wallets/{address}/pnl?networks=solana` | `api/brief.ts` |
-| Price change of each token | `/onchain/simple/networks/solana/token_price/{addresses}` | `lib/week.ts` |
+| Holdings and value | `/onchain/wallets/{address}/balances?networks=solana` | `lib/brief.ts`, parsed in `lib/weekly.ts` (`parseBalances`) |
+| Profit taken and on paper (all time) | `/onchain/wallets/{address}/pnl?networks=solana` | `lib/brief.ts`, `parsePnl` |
+| This week's trades | `/onchain/networks/solana/wallets/{address}/trades` (no from/to: the last 7 days) | `lib/brief.ts`, `parseTrades` |
+| 7-day price change of each listed coin | `/coins/markets?ids=…&price_change_percentage=7d` | `lib/brief.ts`, `week()` |
 
-The key stays on the server (`api/`). Every number shows its source and read time; a missing value shows as a dash.
+"This week" is a calculation, and the card says so: today's holdings times each coin's 7-day change, plus the trades of
+the last 7 days. A coin without a 7-day price is left out and counted as such. A value CoinGecko did not send shows as a
+dash, never as 0. Each part (holdings, profit, week) fails on its own and says why.
 
 ## How Solana is used
 
-You connect a Solana wallet through Wallet Standard (Phantom, Solflare, Backpack) to fill in your address. Nothing is
-signed or sent. All figures are Solana on-chain data.
+Every figure is Solana on-chain data: SPL token balances, realised and unrealised PnL per token, and DEX trades of the
+wallet. Addresses are checked as base58 before any call.
 
-## Privacy
+## Privacy and cost
 
-Your address is sent to CoinGecko to fetch the data. This app does not store or log it.
+- The address goes to CoinGecko to fetch the data. This app does not store or log it; answers are `private` (no shared
+  cache). The watch list lives in your browser's localStorage.
+- The API key stays on the server (`app/api/brief`). Each look-up costs four CoinGecko calls, so the public demo caps
+  them per instance: 10 a minute per visitor and 500 a UTC day (`lib/limit.ts`). `WALLET_WEEKLY_OFF=1` pauses it.
+
+## Risks and limits
+
+- PnL is CoinGecko's all-time figure; there is no PnL for a week, so the week is our calculation from prices and trades.
+- Only coins CoinGecko lists have a 7-day change; long-tail tokens without one are left out of the price move.
+- The spending guard counts per server instance, so it is a cap per instance, not a global one.
 
 `[2–4 screenshots]`
 
