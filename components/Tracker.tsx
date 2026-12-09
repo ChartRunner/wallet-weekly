@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useState, useSyncExternalStore } from "react";
 import type { Brief, Part } from "@/lib/brief";
-import { fmtAmount, fmtUsd, isSolanaAddress, NA, shortAddress, splitHoldings, type Holding } from "@/lib/weekly";
+import { fmtAmount, fmtUsd, isSolanaAddress, marketValue, NA, shortAddress, splitHoldings, type Holding } from "@/lib/weekly";
 
 /**
  * The tracker: what a Solana wallet holds, its all-time profit and its week, read from CoinGecko through /api/brief.
@@ -84,19 +84,23 @@ function Figure({ label, value, className = "", note }: { label: string; value: 
   );
 }
 
-function HoldingRow({ h }: { h: Holding }) {
+function HoldingRow({ h, noMarket = false }: { h: Holding; noMarket?: boolean }) {
   return (
     <li className="row">
       <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
         <span className="sym">
           <bdi>{h.symbol ?? shortAddress(h.mint)}</bdi>
         </span>
-        <span className="name">
-          <bdi>{h.name ?? h.mint}</bdi>
-        </span>
+        {noMarket ? (
+          <span className="name nomarket">No market for this size</span>
+        ) : (
+          <span className="name">
+            <bdi>{h.name ?? h.mint}</bdi>
+          </span>
+        )}
       </span>
       <span className="num amt">{fmtAmount(h.amount) ?? NA}</span>
-      <span className="num">{fmtUsd(h.valueUsd)}</span>
+      <span className={`num${noMarket ? " struck" : ""}`}>{fmtUsd(h.valueUsd)}</span>
       <span className={`num ${tone(h.change24hPct)}`} style={{ fontSize: 12 }}>
         {pct(h.change24hPct)}
       </span>
@@ -107,12 +111,15 @@ function HoldingRow({ h }: { h: Holding }) {
 /** Valued holdings by value, then those without a price, then small balances (under $0.01) folded behind a toggle. */
 function HoldingList({ holdings }: { holdings: Holding[] }) {
   const [showDust, setShowDust] = useState(false);
-  const { valued, unpriced, dust } = splitHoldings(holdings);
+  const { valued, unpriced, noMarket, dust } = splitHoldings(holdings);
   if (holdings.length === 0) return <li className="msg">No Solana tokens in this wallet.</li>;
   return (
     <>
       {[...valued, ...unpriced].map((h) => (
         <HoldingRow key={h.mint} h={h} />
+      ))}
+      {noMarket.map((h) => (
+        <HoldingRow key={h.mint} h={h} noMarket />
       ))}
       {dust.length > 0 && (
         <li>
@@ -153,6 +160,7 @@ export function Tracker() {
   const bal = brief?.balances;
   const pnl = brief?.pnl;
   const wk = brief?.week;
+  const mv = bal?.ok ? marketValue(bal.data) : null;
 
   return (
     <section aria-labelledby={`${ids}-title`} className="card" data-testid="tracker">
@@ -213,7 +221,7 @@ export function Tracker() {
       ) : (
         <>
           <div className="figures" aria-busy={load.state !== "ok"}>
-            <Figure label="Value" value={bal?.ok ? fmtUsd(bal.data.totalValueUsd) : brief ? NA : "…"} />
+            <Figure label="Value" value={mv ? fmtUsd(mv.totalUsd) : brief ? NA : "…"} note={mv && mv.excluded > 0 ? `${count(mv.excluded, "holding")} left out: no market for this size` : undefined} />
             <Figure label="Realized" value={pnl?.ok ? signed(pnl.data.realizedUsd) : brief ? NA : "…"} className={pnl?.ok ? tone(pnl.data.realizedUsd) : ""} note="all time" />
             <Figure label="Unrealized" value={pnl?.ok ? signed(pnl.data.unrealizedUsd) : brief ? NA : "…"} className={pnl?.ok ? tone(pnl.data.unrealizedUsd) : ""} note="all time" />
           </div>

@@ -193,6 +193,8 @@ export interface Week {
   priceMoveUsd: number | null;
   /** Holdings with a value but no 7-day change (not a listed coin): left out of priceMoveUsd. */
   holdingsWithoutChange: number;
+  /** Holdings worth more than their pool's liquidity (noMarket): left out of priceMoveUsd. */
+  holdingsNoMarket: number;
   movers: Mover[];
   /** The trade list was paged and only the first page was read. */
   incomplete: boolean;
@@ -215,8 +217,13 @@ export function week(balances: Balances, trades: Trades, change7dByCoin: Record<
   const sold = sumKnown(sells.map((t) => t.volumeUsd));
   const movers: Mover[] = [];
   let without = 0;
+  let noMarketCount = 0;
   for (const h of balances.holdings) {
     if (h.valueUsd === null) continue;
+    if (noMarket(h)) {
+      noMarketCount += 1;
+      continue;
+    }
     const c = h.coinId ? change7dByCoin[h.coinId] : undefined;
     if (c === undefined || c === null || c <= -100) {
       without += 1;
@@ -236,6 +243,7 @@ export function week(balances: Balances, trades: Trades, change7dByCoin: Record<
     tradesWithoutUsd: bought.missing + sold.missing,
     priceMoveUsd: movers.length > 0 ? movers.reduce((s, m) => s + m.moveUsd, 0) : null,
     holdingsWithoutChange: without,
+    holdingsNoMarket: noMarketCount,
     movers,
     incomplete: trades.more,
   };
@@ -262,6 +270,7 @@ export function whatMovedIt(w: Week, n = 3): string[] {
   } else {
     out.push("No trades in the last 7 days.");
   }
+  if (w.holdingsNoMarket > 0) out.push(`${w.holdingsNoMarket} holding${w.holdingsNoMarket === 1 ? " is" : "s are"} worth more than ${w.holdingsNoMarket === 1 ? "its pool holds" : "their pools hold"} and left out.`);
   if (w.holdingsWithoutChange > 0) out.push(`${w.holdingsWithoutChange} holding${w.holdingsWithoutChange === 1 ? " has" : "s have"} no 7-day price and ${w.holdingsWithoutChange === 1 ? "is" : "are"} left out.`);
   return out;
 }
@@ -274,20 +283,41 @@ export const isSolanaAddress = (v: string): boolean => SOLANA_ADDRESS.test(v);
 export const DUST_USD = 0.01;
 
 /**
- * Display order of the holdings list: valued holdings by value (largest first), then holdings without a price (CoinGecko
- * sent no value: never shown as worthless), then small balances below DUST_USD.
+ * No market for this size: the holding is worth more (at CoinGecko's price) than its pool holds in liquidity, so that
+ * value could not be sold for. Typical for spam tokens airdropped with a made-up price. Unknown liquidity is not judged.
  */
-export function splitHoldings(holdings: Holding[], dustUsd = DUST_USD): { valued: Holding[]; unpriced: Holding[]; dust: Holding[] } {
+export const noMarket = (h: Holding): boolean => h.valueUsd !== null && h.reserveUsd !== null && h.valueUsd > h.reserveUsd;
+
+/**
+ * The wallet's value without holdings that have no market for their size: CoinGecko's total minus those holdings, and
+ * how many were left out. Subtracting keeps the holdings beyond the first page in the total.
+ */
+export function marketValue(b: Balances): { totalUsd: number | null; excluded: number; excludedUsd: number } {
+  const out = b.holdings.filter(noMarket);
+  const excludedUsd = out.reduce((s, h) => s + (h.valueUsd ?? 0), 0);
+  // Clamped at 0 only against float noise; CoinGecko's total includes every holding it lists.
+  return { totalUsd: b.totalValueUsd === null ? null : Math.max(0, b.totalValueUsd - excludedUsd), excluded: out.length, excludedUsd };
+}
+
+/**
+ * Display order of the holdings list: valued holdings by value (largest first), then holdings without a price (CoinGecko
+ * sent no value: never shown as worthless), then holdings with no market for their size, then small balances below
+ * DUST_USD.
+ */
+export function splitHoldings(holdings: Holding[], dustUsd = DUST_USD): { valued: Holding[]; unpriced: Holding[]; noMarket: Holding[]; dust: Holding[] } {
   const valued: Holding[] = [];
   const unpriced: Holding[] = [];
+  const none: Holding[] = [];
   const dust: Holding[] = [];
   for (const h of holdings) {
     if (h.valueUsd === null) unpriced.push(h);
+    else if (noMarket(h)) none.push(h);
     else if (Math.abs(h.valueUsd) < dustUsd) dust.push(h);
     else valued.push(h);
   }
   valued.sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
-  return { valued, unpriced, dust };
+  none.sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
+  return { valued, unpriced, noMarket: none, dust };
 }
 
 /**
