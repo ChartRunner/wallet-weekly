@@ -51,7 +51,7 @@ function useBrief(address: string | null): { load: Load; retry: () => void } {
   useEffect(() => {
     if (!address || !key) return;
     const ctrl = new AbortController();
-    fetch(`/api/brief?address=${encodeURIComponent(address)}`, { signal: ctrl.signal, headers: { accept: "application/json" } })
+    fetch("/api/brief", { method: "POST", signal: ctrl.signal, headers: { accept: "application/json", "content-type": "application/json" }, body: JSON.stringify({ address }) })
       .then(async (r) => setDone({ key, load: r.ok ? { state: "ok", brief: (await r.json()) as Brief } : { state: "error", busy: r.status === 429 || r.status === 503 } }))
       .catch(() => {
         if (!ctrl.signal.aborted) setDone({ key, load: { state: "error", busy: false } });
