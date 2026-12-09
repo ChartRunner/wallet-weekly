@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { dec, fmtAmount, isSolanaAddress, parseBalances, parsePnl, parseTrades, splitHoldings, sumKnown, week, whatMovedIt } from "../weekly";
+import { dec, fmtAmount, isSolanaAddress, parseBalances, parsePnl, parseTrades, marketValue, noMarket, splitHoldings, sumKnown, week, whatMovedIt } from "../weekly";
 
 const fx = (n: string) => JSON.parse(readFileSync(join(__dirname, "../../fixtures", n), "utf8"));
 const NOW = new Date("2026-12-09T12:00:00Z");
@@ -95,5 +95,22 @@ describe("display helpers", () => {
     expect(s.valued.map((x) => x.mint)).toEqual(["big", "small"]);
     expect(s.unpriced.map((x) => x.mint)).toEqual(["none"]);
     expect(s.dust.map((x) => x.mint)).toEqual(["dust", "zero"]);
+  });
+  it("noMarket: a holding worth more than its pool's liquidity leaves the total and the week", () => {
+    const h = (mint: string, valueUsd: number | null, reserveUsd: number | null, coinId: string | null = null) => ({ mint, symbol: mint, name: null, native: false, coinId, amount: 1, priceUsd: null, valueUsd, change24hPct: null, reserveUsd });
+    const spam = h("spam", 85_000_000, 268_000);
+    const ok = h("sol", 1000, 16_000_000_000, "solana");
+    const unknown = h("unknown", 50, null);
+    expect([spam, ok, unknown].map(noMarket)).toEqual([true, false, false]);
+    const b = { totalValueUsd: 85_001_050, totalHoldings: 3, lastUpdatedAt: null, holdings: [spam, ok, unknown] };
+    expect(marketValue(b)).toEqual({ totalUsd: 1050, excluded: 1, excludedUsd: 85_000_000 });
+    expect(marketValue({ ...b, totalValueUsd: null }).totalUsd).toBeNull();
+    const s = splitHoldings(b.holdings);
+    expect(s.valued.map((x) => x.mint)).toEqual(["sol", "unknown"]);
+    expect(s.noMarket.map((x) => x.mint)).toEqual(["spam"]);
+    const w = week(b, { trades: [], more: false, cursor: null }, { solana: 10 }, new Date("2026-12-09T12:00:00Z"));
+    expect(w.holdingsNoMarket).toBe(1);
+    expect(w.movers.map((m) => m.mint)).toEqual(["sol"]);
+    expect(whatMovedIt(w).some((t) => t.includes("1 holding is worth more than its pool holds"))).toBe(true);
   });
 });

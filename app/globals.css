@@ -69,3 +69,5 @@ button, input { font: inherit; color: inherit; }
 }
 /* Base58 is case sensitive: an address is never shown upper-cased. */
 .btn.addr { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.row .nomarket { color: var(--signal); }
+.row .struck { color: var(--dim); text-decoration: line-through; }
