@@ -7,7 +7,7 @@ nothing connects, signs or trades.
 Built for the Superteam × CoinGecko **Long Tail** hackathon, track _Consumer Apps_. New project, started 9 December 2026.
 The same tracker runs inside [ChartRunner](https://app.chartrunner.xyz) under Portfolio → Wallet.
 
-- Live demo (no login): `[link]`
+- Live demo (no login): https://wallet-weekly.vercel.app
 - Demo video: `[link]`
 
 ## Setup
