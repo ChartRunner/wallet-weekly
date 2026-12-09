@@ -51,6 +51,13 @@ wallet. Addresses are checked as base58 before any call.
 - Only coins CoinGecko lists have a 7-day change; long-tail tokens without one are left out of the price move.
 - The spending guard counts per server instance, so it is a cap per instance, not a global one.
 
-`[2–4 screenshots]`
+## Screenshots
+
+Live demo on 9 December 2026, 19:15 Berlin, watching the public System Program address `1111…1111` (it collects
+airdropped tokens, including spam, so it shows the "no market for this size" rule).
+
+![Holdings](docs/screenshot-holdings.jpg)
+
+![This week](docs/screenshot-week.jpg)
 
 Data by CoinGecko API.
