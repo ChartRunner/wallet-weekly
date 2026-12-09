@@ -1,0 +1,6 @@
+{"data":{"id":"W","type":"wallet_pnl","attributes":{"wallet_address":"W","total_realized_pnl_usd":"120.5","total_unrealized_pnl_usd":"-30","total_tokens":2,
+"networks":[{"network":"solana","realized_pnl_usd":"120.5","unrealized_pnl_usd":"-30","tokens":2}],
+"token_stats":[
+{"network":"solana","address":"JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN","name":"Jupiter","symbol":"JUP","decimals":6,"realized_pnl_usd":"120.5","unrealized_pnl_usd":"-30","average_buy_price_usd":"0.7","average_sell_price_usd":"0.9","total_buy_count":3,"total_sell_count":1,"total_buy_token_amount":"1100","total_sell_token_amount":"600","total_buy_usd":"770","total_sell_usd":"540"},
+{"network":"solana","address":"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263","name":"Bonk","symbol":"Bonk","decimals":5,"realized_pnl_usd":"0","unrealized_pnl_usd":null,"average_buy_price_usd":"0.0001","average_sell_price_usd":"0","total_buy_count":1,"total_sell_count":0,"total_buy_token_amount":"1000000","total_sell_token_amount":"0","total_buy_usd":"100","total_sell_usd":"0"}
+]}}}

@@ -1,0 +1,12 @@
+# Default rules, plus an allow list for well-known PUBLIC Solana token mints used in the test fixtures
+# (wrapped SOL, JUP, BONK). These are on-chain addresses, not secrets; the generic-api-key rule matches their shape.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "public Solana token mints in fixtures"
+regexes = [
+  '''So11111111111111111111111111111111111111112''',
+  '''JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN''',
+  '''DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263''',
+]
