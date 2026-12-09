@@ -39,8 +39,9 @@ wallet. Addresses are checked as base58 before any call.
 
 ## Privacy and cost
 
-- The address goes to CoinGecko to fetch the data. This app does not store or log it; answers are `private` (no shared
-  cache). The watch list lives in your browser's localStorage.
+- The address goes to CoinGecko to fetch the data (CoinGecko receives it in the request URL). This app sends it in a
+  POST body, so it is not in our request logs, and does not store or log it; answers are not cached. The watch list
+  lives in your browser's localStorage.
 - The API key stays on the server (`app/api/brief`). Each look-up costs four CoinGecko calls, so the public demo caps
   them per instance: 10 a minute per visitor and 500 a UTC day (`lib/limit.ts`). `WALLET_WEEKLY_OFF=1` pauses it.
 
