@@ -65,4 +65,14 @@ airdropped tokens, including spam, so it shows the "no market for this size" rul
 
 ![This week](docs/screenshot-week.jpg)
 
+## Inside ChartRunner
+
+The same tracker in ChartRunner's production app (app.chartrunner.xyz → Portfolio → Wallet → Tracker), taken on
+14 December 2026 at 20:15 UTC as a guest without login, build `V0.1.0+9a9f513d` (shown in the footer). It watches the
+same public System Program address `1111…1111`; the figures are live values from that moment.
+
+![ChartRunner, Portfolio → Wallet: tracker with value, realized and unrealized PnL and holdings](docs/inside-chartrunner/a-tracker-holdings.jpg)
+
+![ChartRunner, tracker tab "This week": price move and what moved it](docs/inside-chartrunner/c-tracker-this-week.jpg)
+
 Data by CoinGecko API.
