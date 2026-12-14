@@ -12,7 +12,7 @@ export default function Page() {
       </header>
       <Tracker />
       <footer className="foot">
-        Built for the Superteam × CoinGecko Long Tail hackathon. The same code is built into ChartRunner, switched off there until a release.{" "}
+        Built for the Superteam × CoinGecko Long Tail hackathon. The same tracker runs in ChartRunner under Portfolio → Wallet.{" "}
         <a href="https://github.com/ChartRunner/wallet-weekly">Source</a>
       </footer>
     </main>
