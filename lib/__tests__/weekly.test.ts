@@ -20,6 +20,14 @@ describe("parsers (doc-shaped samples)", () => {
     expect(p).toMatchObject({ realizedUsd: 120.5, unrealizedUsd: -30 });
     expect(p.tokens[1]!.unrealizedUsd).toBeNull();
   });
+  it("pnl: a zero CoinGecko sends stays 0, a total it does not send stays null (the card shows a dash)", () => {
+    const zero = { data: { attributes: { networks: [{ network: "solana", realized_pnl_usd: "0", unrealized_pnl_usd: "0" }], token_stats: [] } } };
+    expect(parsePnl(zero)).toMatchObject({ realizedUsd: 0, unrealizedUsd: 0 });
+    const none = { data: { attributes: { networks: [], token_stats: [] } } };
+    expect(parsePnl(none)).toMatchObject({ realizedUsd: null, unrealizedUsd: null });
+    const nulls = { data: { attributes: { networks: [{ network: "solana", realized_pnl_usd: null, unrealized_pnl_usd: "" }], token_stats: [] } } };
+    expect(parsePnl(nulls)).toMatchObject({ realizedUsd: null, unrealizedUsd: null });
+  });
   it("trades: newest first, anomalous dropped, cursor means more", () => {
     const t = parseTrades(fx("trades.sample.json"))!;
     expect(t.trades.map((x) => x.tx)).toEqual(["tx1", "tx2", "tx3", "tx5"]);

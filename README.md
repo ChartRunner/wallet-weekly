@@ -4,8 +4,12 @@ Paste any Solana address and see, in one card: what the wallet is worth, the pro
 what moved it this week, in plain English. Watch up to eight wallets; the list stays in your browser. Read only:
 nothing connects, signs or trades.
 
+This is not a chain radar, not a swap check and not a launchpad study: one card for one Solana address, with what it
+holds, the profit CoinGecko reports for it, and what moved it this week.
+
 Built for the Superteam × CoinGecko **Long Tail** hackathon, track _Consumer Apps_. New project, started 9 December 2026.
-The same tracker runs inside [ChartRunner](https://app.chartrunner.xyz) under Portfolio → Wallet.
+The same code is also built into [ChartRunner](https://chartrunner.xyz)'s private app (Portfolio → Wallet), behind a
+switch that is off in ChartRunner's production until a release; this repository is the stand-alone version.
 
 - Live demo (no login): https://wallet-weekly.vercel.app
 - Demo video: `[link]`
@@ -30,7 +34,7 @@ pnpm test                   # parsers, the week, the brief, the spending guard
 
 "This week" is a calculation, and the card says so: today's holdings times each coin's 7-day change, plus the trades of
 the last 7 days. A coin without a 7-day price is left out and counted as such. A value CoinGecko did not send shows as a
-dash, never as 0. Each part (holdings, profit, week) fails on its own and says why.
+dash, never as 0: `$0.00` on the card means CoinGecko sent a zero (tested in `lib/__tests__/weekly.test.ts`). Each part (holdings, profit, week) fails on its own and says why.
 
 ## How Solana is used
 
@@ -54,7 +58,8 @@ wallet. Addresses are checked as base58 before any call.
 ## Screenshots
 
 Live demo on 9 December 2026, 19:15 Berlin, watching the public System Program address `1111…1111` (it collects
-airdropped tokens, including spam, so it shows the "no market for this size" rule).
+airdropped tokens, including spam, so it shows the "no market for this size" rule). Realized and Unrealized read
+`$0.00` because CoinGecko answered 0 for this address: it only receives tokens (it is a program address with no key, so it cannot swap).
 
 ![Holdings](docs/screenshot-holdings.jpg)
 
