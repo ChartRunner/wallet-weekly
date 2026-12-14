@@ -8,8 +8,8 @@ This is not a chain radar, not a swap check and not a launchpad study: one card 
 holds, the profit CoinGecko reports for it, and what moved it this week.
 
 Built for the Superteam × CoinGecko **Long Tail** hackathon, track _Consumer Apps_. New project, started 9 December 2026.
-The same code is also built into [ChartRunner](https://chartrunner.xyz)'s private app (Portfolio → Wallet), behind a
-switch that is off in ChartRunner's production until a release; this repository is the stand-alone version.
+The same tracker also runs inside [ChartRunner](https://app.chartrunner.xyz) under Portfolio → Wallet (ChartRunner's
+private app, switch `wallet_tracker`, on in production since 9 December 2026); this repository is the stand-alone version.
 
 - Live demo (no login): https://wallet-weekly.vercel.app
 - Demo video: `[link]`
