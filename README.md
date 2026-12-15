@@ -12,7 +12,7 @@ The same tracker also runs inside [ChartRunner](https://app.chartrunner.xyz) und
 private app, switch `wallet_tracker`, on in production since 9 December 2026); this repository is the stand-alone version.
 
 - Live demo (no login): https://wallet-weekly.vercel.app
-- Demo video: `[link]`
+- Demo video: https://www.youtube.com/watch?v=P5IVj0hUx6s
 
 ## Setup
 
